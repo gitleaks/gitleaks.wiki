@@ -70,7 +70,7 @@ commits = [
   "cb5599aeed261b2c038aa4729e2d53ca050a4988"
 ]
 ```
-Similarly you can include a `branch` and `regex` array in your `whitelist` table. See these [tests](https://github.com/zricethezav/gitleaks/blob/gitleaksv1/gitleaks_test.go#L403-L428) for more examples. 
+Similarly you can include a `branch` and `regex` array in your `whitelist` table. See these [tests](https://github.com/zricethezav/gitleaks/blob/master/gitleaks_test.go#L403-L428) for more examples. 
 
 #### Table Driven Tests
 More robust code (please add to tests if you want to help the project)
