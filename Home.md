@@ -12,7 +12,7 @@
 Gitleaks v1.0.0 introduces major performance gains, cleaner ui, and some new features.
 
 ### Performance
-Prior to v1.0.0 Gitleaks relied on shelling out git commands. This meant for every diff you would be reading from disk. Thanks to src-d's go-git package you are now able to process your repos in memory with the `--in-memory` option. Additionally, Gitleaks v1.0.0 audits just additions and deletions in your commit patches -- before, gitleaks looked at the entire commit patch. Another gain v1.0.0 introduces is support for whitelisting commits, files, regexes, and branches specified in `GITLEAKS_CONFIG` or `--config=` options config.
+Prior to v1.0.0 Gitleaks relied on shelling out git commands. This meant for every diff you would be reading from disk. Thanks to src-d's go-git package you are now able to process your repos in memory. Additionally, Gitleaks v1.0.0 audits just additions and deletions in your commit patches -- before, gitleaks looked at the entire commit patch. Another gain v1.0.0 introduces is support for whitelisting commits, files, regexes, and branches specified in `GITLEAKS_CONFIG` or `--config=` options config.
 
 ### UI
 Gitleaks v1.0.0 uses jessevdk's [go-flags](https://github.com/jessevdk/go-flags) which offers much cleaner option handling. Let's go through some examples:
