@@ -22,7 +22,7 @@ $ gitleaks --repo=https://github.com/gitleakstest/gronit
 
 # audit a single private repo
 # NOTE: SSH auth only -- this requires your private key (default: ~/.ssh/id_rsa) or set by --ssh-key
-$ gitleaks --repo=git@github.com:gitleakstest/privaterepo.git
+$ gitleaks --repo=git@github.com:gitleakstest/privaterepo.git -p
 
 # audit github user's public repos
 $ gitleaks --github-user=gitleakstest
