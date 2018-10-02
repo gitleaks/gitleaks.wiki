@@ -1,3 +1,5 @@
+BenchmarkAuditRepo{MaxGoRoutines}Proc-8
+BenchmarkAuditLeakRepo{MaxGoRoutines}Proc-8
 ```
 go test -run=Benchmark -bench=. -benchtime=5s
 goos: darwin
