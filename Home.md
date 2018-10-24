@@ -5,79 +5,123 @@
   </p>
 </p>
 
-## Audit git repos for secrets
-### Powered by src-d's [go-git](https://github.com/src-d/go-git)
+# How To Guide
+This guide will run through a few examples of gitleaks.
 
-## Welcome to gitleaks v1.0.0
-Gitleaks v1.0.0 introduces major performance gains, cleaner ui, and some new features.
-
-### Performance
-Prior to v1.0.0 Gitleaks relied on shelling out git commands. This meant for every diff you would be reading from disk. Thanks to src-d's go-git package you are now able to process your repos in memory. Additionally, Gitleaks v1.0.0 audits just additions and deletions in your commit patches -- before, gitleaks looked at the entire commit patch. Another gain v1.0.0 introduces is support for whitelisting commits, files, regexes, and branches specified in `GITLEAKS_CONFIG` or `--config=` options config.
-
-### UI
-Gitleaks v1.0.0 uses jessevdk's [go-flags](https://github.com/jessevdk/go-flags) which offers much cleaner option handling. Let's go through some examples:
+## Basic Usage
+Gitleaks comes packed lots of tunability, but for the majority of users running gitleaks in default mode against a single repo is enough.
+### 1. Running against a repo
 ```
-# audit a single public repo
-$ gitleaks --repo=https://github.com/gitleakstest/gronit
+gitleaks --repo=https://github.com/gitleakstest/gronit
+```
+This example runs gitleaks against a test repo I set up hosted on github. Gronit contains two AWS keys leaked.
 
-# audit a single private repo
-# NOTE: SSH auth only -- this requires your private key (default: ~/.ssh/id_rsa) or set by --ssh-key
-$ gitleaks --repo=git@github.com:gitleakstest/privaterepo.git -p
+### 2. Verbose mode
+```
+gitleaks --repo=https://github.com/gitleakstest/gronit -v
+```
+You may want to view the output of the audit as gitleaks processes the repo(s). Turn on verbose mode with `-v` or `--verbose`
+### 3. Redact mode
+```
+gitleaks --repo=https://github.com/gitleakstest/gronit -v --redact
+```
+Maybe you want to know which lines contain secrets but don't want the secret content logged. You can use `--redact` which will result in output looking like: 
+```
+{
+   "line": "REDACTED",
+   "commit": "cb5599aeed261b2c038aa4729e2d53ca050a4988",
+   "offender": "REDACTED",
+   "reason": "AWS",
+   "commitMsg": "fake key",
+   "author": "Zachary Rice \u003czricethezav@users.noreply.github.com\u003e",
+   "file": "main.go",
+   "branch": "refs/heads/master",
+   "repo": "gronit"
+}
+```
+### 4. Reports
+```
+gitleaks --repo=https://github.com/gitleakstest/gronit --report=gronit_results.csv
+```
+Perhaps you want to run an audit on a bunch of repos one by one and save reports for each repo. You can accomplish this by using the `--report=` option. Your report must end in `.csv` or `.json`.
 
-# audit github user's public repos
-$ gitleaks --github-user=gitleakstest
+### 5 Running against a gitlab repo
+```
+gitleaks --repo=https://gitlab.com/relaxeaza/twoverflow.git 
+```
+Gitleaks works not only for github repos but for all git repos so long as you have a valid https or ssh address to said repos.
 
-# audit github user's private repos
-# NOTE: SSH auth only -- this requires your private key (default: ~/.ssh/id_rsa) or set by --ssh-key
-# NOTE: `GITHUB_TOKEN` must be set in your env otherwise it will pull public repos
-$ gitleaks --github-user=gitleakstest --private
-
-# save report to file
-# NOTE: report format is json -- support for more coming in later versions
-$ gitleaks --repo=https://github.com/gitleakstest/gronit --report=report.json
+### 6. Target specific branches
+```
+gitleaks --repo=https://github.com/gitleakstest/gronit --branch=dev
 ```
 
-### New Features
-#### Externalize Regexes
-A common request I heard was the ability to externalize regexes so you could search for whatever you wanted in your git history. This has been added in v1.0.0. Of course there are default checks that I have in place that include AWS, Facebook, Twitter, PGP, BGP, RSA, and Heroku but if you want to remove or add regexes all you need to do is supply gitleaks with a config specified in `GITLEAKS_CONFIG` or pass the path to the config as an option with `--config=`. The config is a simple toml file that looks like:
+## Github
+Gitleaks does offer some Github exclusive features such as owner (org/user) scanning as well as PR scanning. Both of these features require the user to set `GITHUB_TOKEN` in their environment as these features depend on the Github API. Generate a github api token here: https://help.github.com/articles/creating-a-personal-access-token-for-the-command-line/
+
+### 6. Running against a Github Organization
 ```
+gitleaks --github-org=gitleakstestorg
+```
+NOTE: you may want to use `--disk` if the organization you are auditing is large 
+
+### 6. Running against a Github Organization
+```
+gitleaks --github-org=gitleakstestorg
+```
+NOTE1: you may want to use `--disk` if the organization you are auditing is large 
+
+NOTE2: you may want to use `--log=debug` to see which repos you will be auditing.
+
+### 7. Running against a Github User
+```
+gitleaks --github-org=gitleakstest
+```
+NOTE: you may want to use `--disk` if the user you are auditing is large 
+
+NOTE2: you may want to use `--log=debug` to see which repos you will be auditing.
+
+### 7. Running against a Github PR
+```
+gitleaks --github-pr=https://github.com/gitleakstest/gronit/pull/1
+```
+This could be easily hooked into a CI process with docker... 
+```
+docker run --rm --name=gitleaks -e GITHUB_TOKEN={your github token dont hardcode this!!!}  zricethezav/gitleaks --github-pr=https://github.com/gitleakstest/gronit/pull/1
+```
+Setting the `--github-pr=` option does not clone the entire repo. Gitleaks uses the github API to generate patches for each commit in the PR and audits those commits.
+
+### 7. Running against a Github Org and Excluding forks
+```
+gitleaks --github-org=gitleakstestorg --exclude-forks
+```
+This will exclude audits on forks for github orgs and users
+
+## "Advanced" Features
+Let's take a look at some of the more advanced features gitleaks has to offer...
+
+### 9. Go Routines
+```
+gitleaks --repo=https://github.com/gitleakstest/gronit --max-go=8
+```
+The `--max-go=` option specifies the max number of goroutines spawned. The default value for this is 1/2 the number of threads (assuming hyperthreading) available to your cpu. If hyperthreading is not available, then it will be 1/2 number of cpu cores. See benchmarking wiki for some more insight on this. If auditing a large repo, you'll most likely not see any performance gains with `--max-go=` > threads(or cores) available.
+
+### 10. Config -- Whitelisting files
+Say we are auditing a repo containing some audio editing software. If I were a betting man, I'd bet that the repo has some audio files. We want to ignore these files as we can safely (not really) assume they do not contain secrets. How do we do this? Simply supply a gitleaks config.
+
+```toml
+# gitleaks.toml
+title = "gitleaks config"
 [[regexes]]
 description = "AWS"
 regex = '''AKIA[0-9A-Z]{16}'''
-[[regexes]]
-description = "Github"
-regex = '''(?i)github.*['\"][0-9a-zA-Z]{35,40}['\"]'''
-[whitelists]
+
 files = [
-  "(.*?)(jpg|gif|doc|pdf|bin)$"
+  "(.*?)(wav|wma|mp3|m4a|flac)$"
 ]
 ```
-This sample config will look for github and aws keys and ignore and jpg, gif, doc, pdf, or bin files it encounters during the audit.
-#### Whitelists
-You can whitelist more than just files! In addition to files you can whitelist regexes, branches, and commits. Say for example you want to ignore the leak that occurs for commit `cb5599aeed261b2c038aa4729e2d53ca050a4988` in https://github.com/gitleakstest/gronit/commits/master. You can do this by adding including a `commits` array to your `[whitelist]` table in your config. So for the example above our config would look like this now:
+This config tells gitleaks not to include `wav, wma, mp3, m4a, flac` files in the audit. After we edit `gitleaks.toml` to look like this, we can audit the repo as such:
 ```
-[[regexes]]
-description = "AWS"
-regex = '''AKIA[0-9A-Z]{16}'''
-[[regexes]]
-description = "Github"
-regex = '''(?i)github.*['\"][0-9a-zA-Z]{35,40}['\"]'''
-[whitelists]
-files = [
-  "(.*?)(jpg|gif|doc|pdf|bin)$"
-]
-commits = [
-  "cb5599aeed261b2c038aa4729e2d53ca050a4988"
-]
+gitleaks --config=gitleaks.toml
 ```
-Similarly you can include a `branch` and `regex` array in your `whitelist` table. See these [tests](https://github.com/zricethezav/gitleaks/blob/master/gitleaks_test.go#L403-L428) for more examples. 
-
-#### Table Driven Tests
-More robust code (please add to tests if you want to help the project)
-
-#### Control of concurrency
-You can set the maximum concurrent go routines spun up per repo with `--max-go`. Note: I've been running unbounded and haven't run into any problems... let me know if you do.
-
-#### Audit ALL refs.
-Prior to v1.0.0 Gitleaks was only auditing `origin/HEAD`. You can now scrub through all refs with `--all-refs`. NOTE: support for auditing an array of refs will be coming in next version.
-
+NOTE: if `GITLEAKS_CONFIG` env var is set to be the path to `gitleaks.toml` then gitleaks will default to using the env var.
