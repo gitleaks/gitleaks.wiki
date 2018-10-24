@@ -156,8 +156,8 @@ regex = '''(?i)facebook.*['\"][0-9a-f]{32}['\"]'''
 
 [whitelist]
 commits = [
-    "21b59fab5d01942b389fcd6573bd17c61a1077fe"
-    "9272e1e556ca6a6721fedf7beb0066be5a55c6e3"
+    "21b59fab5d01942b389fcd6573bd17c61a1077fe",
+    "9272e1e556ca6a6721fedf7beb0066be5a55c6e3",
 ]
 ```
 This config sets gitleaks to search for facebook keys but ignore commits `21b...` and `927...` if the scan runs into those SHAs.
