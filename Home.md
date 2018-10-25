@@ -49,14 +49,14 @@ Perhaps you want to run an audit on a bunch of repos one by one and save reports
 ```
 gitleaks --repo=https://gitlab.com/relaxeaza/twoverflow.git 
 ```
-Gitleaks works not only for github repos but for all git repos so long as you have a valid https or ssh address to said repos.
+Gitleaks works not only for github repos but for all git repos so long as you have a valid address.
 
 ### 6. Target specific branches
 ```
 gitleaks --repo=https://github.com/gitleakstest/gronit --branch=dev
 ```
 
-### 9. Go Routines
+### 7. Go Routines
 ```
 gitleaks --repo=https://github.com/gitleakstest/gronit --max-go=8
 ```
@@ -66,13 +66,13 @@ The `--max-go=` option specifies the max number of goroutines spawned. The defau
 ## Github
 Gitleaks does offer some Github exclusive features such as owner (org/user) scanning as well as PR scanning. Both of these features require the user to set `GITHUB_TOKEN` in their environment as these features depend on the Github API. Generate a github api token here: https://help.github.com/articles/creating-a-personal-access-token-for-the-command-line/
 
-### 6. Running against a Github Organization
+### 8. Running against a Github Organization
 ```
 gitleaks --github-org=gitleakstestorg
 ```
 NOTE: you may want to use `--disk` if the organization you are auditing is large 
 
-### 6. Running against a Github Organization
+### 9. Running against a Github Organization
 ```
 gitleaks --github-org=gitleakstestorg
 ```
@@ -80,7 +80,7 @@ NOTE1: you may want to use `--disk` if the organization you are auditing is larg
 
 NOTE2: you may want to use `--log=debug` to see which repos you will be auditing.
 
-### 7. Running against a Github User
+### 10. Running against a Github User
 ```
 gitleaks --github-org=gitleakstest
 ```
@@ -88,7 +88,7 @@ NOTE: you may want to use `--disk` if the user you are auditing is large
 
 NOTE2: you may want to use `--log=debug` to see which repos you will be auditing.
 
-### 7. Running against a Github PR
+### 11. Running against a Github PR
 ```
 gitleaks --github-pr=https://github.com/gitleakstest/gronit/pull/1
 ```
@@ -98,7 +98,7 @@ docker run --rm --name=gitleaks -e GITHUB_TOKEN={your github token dont hardcode
 ```
 Setting the `--github-pr=` option does not clone the entire repo. Gitleaks uses the github API to generate patches for each commit in the PR and audits those commits.
 
-### 7. Running against a Github Org and Excluding forks
+### 12. Running against a Github Org and Excluding forks
 ```
 gitleaks --github-org=gitleakstestorg --exclude-forks
 ```
@@ -110,7 +110,7 @@ Let's take a look at some of the more advanced features gitleaks has to offer...
 gitleaks --config=gitleaks.toml
 ```
 
-### 10. Config -- Scanning for X
+### 13. Config -- Scanning for X
 Gitleaks comes loaded with a few default secrets to scan for, but you might want to add more. You can do this by adding to the regexes in a `.toml` config file.
 ```toml
 # gitleaks.toml
@@ -130,7 +130,7 @@ description = "1024-bit hexadecimal string (possible hash, key or token)"
 regex = '''['\"][0-9a-fA-F]{256}['\"]'''
 ```
 
-### 10. Config -- Whitelisting files
+### 14. Config -- Whitelisting files
 Say we are auditing a repo containing some audio editing software. If I were a betting man, I'd bet that the repo has some audio files. We want to ignore these files as we can safely (not really) assume they do not contain secrets. How do we do this? Simply supply a gitleaks config.
 
 ```toml
@@ -147,7 +147,7 @@ files = [
 ```
 This config tells gitleaks to search for AWS keys and not to include `wav, wma, mp3, m4a, flac` files in the audit. 
 
-### 11. Config -- Whitelisting commits 
+### 15. Config -- Whitelisting commits 
 Maybe there is some repo that you purposely want to ignore some commits for whatever reason. You can do this with 
 ```toml
 [[regexes]]
@@ -163,7 +163,7 @@ commits = [
 This config sets gitleaks to search for facebook keys but ignore commits `21b...` and `927...` if the scan runs into those SHAs.
 
 
-### 12. Config -- Whitelisting regexes
+### 16. Config -- Whitelisting regexes
 You might want to search for all AWS keys but ignore a subset of them (im not sure why you would do this... but you might)
 ```toml
 [[regexes]]
@@ -176,3 +176,18 @@ regexes = [
 ]
 ```
 An audit with this config would see that a line contains an AWS key, then check if there are any regex whitelists. If there are regex whitelists, then ignore that line. In this case, if we have a line containing `AKAIMYFAKEAWKKEY`, then it would be ignored while all other AWS keys would still be picked up.
+
+
+### 17. Config -- Whitelisting branches
+You can also whitelist branches if you are running an audit against all branches by using `--all-ref`.
+```toml
+[[regexes]]
+description = "AWS"
+regex = '''AKIA[0-9A-Z]{16}'''
+
+[whitelist]
+branches = [
+  "develop",
+  "preview",
+]
+```
