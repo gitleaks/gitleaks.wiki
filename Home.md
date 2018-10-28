@@ -56,11 +56,11 @@ Gitleaks works not only for github repos but for all git repos so long as you ha
 gitleaks --repo=https://github.com/gitleakstest/gronit --branch=dev
 ```
 
-### 7. Go Routines
+### 7. Threading
 ```
-gitleaks --repo=https://github.com/gitleakstest/gronit --max-go=8
+gitleaks --repo=https://github.com/gitleakstest/gronit --threads=8
 ```
-The `--max-go=` option specifies the max number of goroutines spawned. The default value for this is 1/2 the number of threads (assuming hyperthreading) available to your cpu. If hyperthreading is not available, then it will be 1/2 number of cpu cores. See benchmarking wiki for some more insight on this. If auditing a large repo, you'll most likely not see any performance gains with `--max-go=` > threads(or cores) available.
+The `--threads=` option specifies the max number of threads spawned.
 
 
 ## Github
