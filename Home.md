@@ -70,25 +70,16 @@ Gitleaks does offer some Github exclusive features such as owner (org/user) scan
 ```
 gitleaks --github-org=gitleakstestorg
 ```
-NOTE: you may want to use `--disk` if the organization you are auditing is large 
-
-### 9. Running against a Github Organization
-```
-gitleaks --github-org=gitleakstestorg
-```
 NOTE1: you may want to use `--disk` if the organization you are auditing is large 
 
 NOTE2: you may want to use `--log=debug` to see which repos you will be auditing.
 
-### 10. Running against a Github User
+### 9. Running against a Github User
 ```
 gitleaks --github-org=gitleakstest
 ```
-NOTE: you may want to use `--disk` if the user you are auditing is large 
 
-NOTE2: you may want to use `--log=debug` to see which repos you will be auditing.
-
-### 11. Running against a Github PR
+### 10. Running against a Github PR
 ```
 gitleaks --github-pr=https://github.com/gitleakstest/gronit/pull/1
 ```
@@ -98,7 +89,7 @@ docker run --rm --name=gitleaks -e GITHUB_TOKEN={your github token dont hardcode
 ```
 Setting the `--github-pr=` option does not clone the entire repo. Gitleaks uses the github API to generate patches for each commit in the PR and audits those commits.
 
-### 12. Running against a Github Org and Excluding forks
+### 11. Running against a Github Org and Excluding forks
 ```
 gitleaks --github-org=gitleakstestorg --exclude-forks
 ```
@@ -110,7 +101,7 @@ Let's take a look at some of the more advanced features gitleaks has to offer...
 gitleaks --config=gitleaks.toml
 ```
 
-### 13. Config -- Scanning for X
+### 12. Config -- Scanning for X
 Gitleaks comes loaded with a few default secrets to scan for, but you might want to add more. You can do this by adding to the regexes in a `.toml` config file.
 ```toml
 # gitleaks.toml
@@ -130,7 +121,7 @@ description = "1024-bit hexadecimal string (possible hash, key or token)"
 regex = '''['\"][0-9a-fA-F]{256}['\"]'''
 ```
 
-### 14. Config -- Whitelisting files
+### 13. Config -- Whitelisting files
 Say we are auditing a repo containing some audio editing software. If I were a betting man, I'd bet that the repo has some audio files. We want to ignore these files as we can safely (not really) assume they do not contain secrets. How do we do this? Simply supply a gitleaks config.
 
 ```toml
@@ -147,7 +138,7 @@ files = [
 ```
 This config tells gitleaks to search for AWS keys and not to include `wav, wma, mp3, m4a, flac` files in the audit. 
 
-### 15. Config -- Whitelisting commits 
+### 14. Config -- Whitelisting commits 
 Maybe there is some repo that you purposely want to ignore some commits for whatever reason. You can do this with 
 ```toml
 [[regexes]]
@@ -163,7 +154,7 @@ commits = [
 This config sets gitleaks to search for facebook keys but ignore commits `21b...` and `927...` if the scan runs into those SHAs.
 
 
-### 16. Config -- Whitelisting regexes
+### 15. Config -- Whitelisting regexes
 You might want to search for all AWS keys but ignore a subset of them (im not sure why you would do this... but you might)
 ```toml
 [[regexes]]
@@ -178,7 +169,7 @@ regexes = [
 An audit with this config would see that a line contains an AWS key, then check if there are any regex whitelists. If there are regex whitelists, then ignore that line. In this case, if we have a line containing `AKAIMYFAKEAWKKEY`, then it would be ignored while all other AWS keys would still be picked up.
 
 
-### 17. Config -- Whitelisting branches
+### 16. Config -- Whitelisting branches
 You can also whitelist branches if you are running an audit against all branches by using `--all-ref`.
 ```toml
 [[regexes]]
