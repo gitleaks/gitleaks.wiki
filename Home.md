@@ -76,7 +76,7 @@ NOTE2: you may want to use `--log=debug` to see which repos you will be auditing
 
 ### 9. Running against a Github User
 ```
-gitleaks --github-org=gitleakstest
+gitleaks --github-user=gitleakstest
 ```
 
 ### 10. Running against a Github PR
