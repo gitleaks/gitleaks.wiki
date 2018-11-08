@@ -51,10 +51,6 @@ gitleaks --repo=https://gitlab.com/relaxeaza/twoverflow.git
 ```
 Gitleaks works not only for github repos but for all git repos so long as you have a valid address.
 
-### 6. Target specific branches
-```
-gitleaks --repo=https://github.com/gitleakstest/gronit --branch=dev
-```
 
 ### 7. Threading
 ```
