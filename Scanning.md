@@ -1,0 +1,41 @@
+<p align="center">
+  <img alt="gitleaks" src="https://raw.githubusercontent.com/zricethezav/gifs/master/gitleakslogo.png" height="70" />
+</p>
+This page will give an overview of how to run a Gitleaks scan on a remote and local repo.
+
+### Remote Repo Scan
+You can run a scan on a remote repo with just one option, `--repo=`
+```
+gitleaks --repo=https://github.com/gitleakstest/gronit
+```
+This will yield the output:
+```
+INFO[2020-04-28T12:53:56-04:00] cloning... https://github.com/gitleakstest/gronit.git
+WARN[2020-04-28T12:53:57-04:00] 6 leaks detected. 33 commits audited in 75 milliseconds 466 microseconds
+```
+#### More Details
+We see that 6 leaks have been detected but no additional information is given. To see the output of the actual leak you can use the `--verbose` option which will output information about the leak in json format. Combine `--verbose` with `--pretty` for a nicer looking output.
+
+```
+➜  ~  gitleaks --repo=gitleaks --repo=https://github.com/gitleakstest/gronit.git --verbose --pretty
+INFO[2020-04-28T13:00:34-04:00] cloning... https://github.com/gitleakstest/gronit.git
+Enumerating objects: 135, done.
+Total 135 (delta 0), reused 0 (delta 0), pack-reused 135
+{
+        "line": "const AWS_KEY = \"AKIALALEMEL33243OLIAE\"",
+        "offender": "AKIALALEMEL33243OLIA",
+        "commit": "eaeffdc65b4c73ccb67e75d96bd8743be2c85973",
+        "repo": "gronit.git",
+        "rule": "AWS Manager ID",
+        "commitMessage": "remove fake key",
+        "author": "Zachary Rice",
+        "email": "zricethezav@users.noreply.github.com",
+        "file": "main.go",
+        "date": "2018-02-04T19:43:28-06:00",
+        "tags": "key, AWS"
+}
+...
+...
+WARN[2020-04-28T13:00:35-04:00] 6 leaks detected. 33 commits audited in 77 milliseconds 738 microseconds
+
+```
