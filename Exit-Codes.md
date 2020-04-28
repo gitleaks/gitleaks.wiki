@@ -1,6 +1,3 @@
-
-## Exit Codes
-
 Gitleaks provides consistent exist codes to assist in automation workflows such as CICD platforms and bulk scanning.
 
 
