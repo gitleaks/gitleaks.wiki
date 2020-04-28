@@ -39,3 +39,14 @@ Total 135 (delta 0), reused 0 (delta 0), pack-reused 135
 WARN[2020-04-28T13:00:35-04:00] 6 leaks detected. 33 commits audited in 77 milliseconds 738 microseconds
 
 ```
+
+### Local Repo Scan
+Say you have a large repo that is cloned and available locally. Rather than having Gitleaks clone the repo which could take a significant amount of time, you want to scan the repo locally. This can be done with the `--repo-path` and `--owner-path` options. 
+```
+gitleaks --repo-path=<path to repo>
+```
+or using `--owner-path` to scan multiple git repos within a directory
+```
+gitleaks --owner-path=<path to dir containing git repos>
+```
+
