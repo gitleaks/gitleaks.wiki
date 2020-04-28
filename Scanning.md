@@ -1,9 +1,9 @@
 <p align="center">
   <img alt="gitleaks" src="https://raw.githubusercontent.com/zricethezav/gifs/master/gitleakslogo.png" height="70" />
 </p>
-This page will give an overview of how to run a Gitleaks scan on a remote and local repo.
+This page will give an overview of how to run a Gitleaks scan on a remote and local repo, and on local uncommitted changes.
 
-### Remote Repo Scan
+## Remote Repo Scan
 You can run a scan on a remote repo with just one option, `--repo=`
 ```
 gitleaks --repo=https://github.com/gitleakstest/gronit
@@ -40,7 +40,7 @@ WARN[2020-04-28T13:00:35-04:00] 6 leaks detected. 33 commits audited in 77 milli
 
 ```
 
-### Local Repo Scan
+## Local Repo Scan
 Say you have a large repo that is cloned and available locally. Rather than having Gitleaks clone the repo which could take a significant amount of time, you want to scan the repo locally. This can be done with the `--repo-path` and `--owner-path` options. 
 ```
 gitleaks --repo-path=<path to repo>
@@ -50,3 +50,10 @@ or using `--owner-path` to scan multiple git repos within a directory
 gitleaks --owner-path=<path to dir containing git repos>
 ```
 
+## Uncommitted Changes Scan
+In accordance with shifting security left, gitleaks supports scanning on uncommitted changes. Combining Gitleaks with a pre-commit-hook prevents developers from committing secrets. This section will go through setting that up (don't worry git hooks are real simple!).
+| `pre commit scan` |
+|---|
+|  <p align="left"><img src="https://raw.githubusercontent.com/zricethezav/gifs/master/pre-commit-1.gif"></p> |
+
+TODO
