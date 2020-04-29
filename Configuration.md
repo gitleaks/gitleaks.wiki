@@ -5,10 +5,22 @@
 The default configuration Gitleaks uses is located [here](https://github.com/zricethezav/gitleaks/blob/master/config/default.go). The `.gitleaks.toml` configuration file contains a few different toml tables which will be explained below.
 
 #### Rules
-The first and most commonly edited array of tables is `[[rules]]`. This is where you can define your own custom rules for Gitleaks to use while scanning repos. Let's take a look at the first rule define in the default configuration, `AWS Manager ID`:
+The first and most commonly edited array of tables is `[[rules]]`. This is where you can define your own custom rules for Gitleaks to use while scanning repos. Example keys/values within the `[[rules]]` table:
 ```
 [[rules]]
-	description = "AWS Manager ID"
-	regex = '''(A3T[A-Z0-9]|AKIA|AGPA|AIDA|AROA|AIPA|ANPA|ANVA|ASIA)[A-Z0-9]{16}'''
-	tags = ["key", "AWS"]
-``` 
+  description = "description of the rule"
+  regex = '''my regex'''
+  tags = ["key", "example", "token"]
+  whitelist = ['''ignore this regex''', '''and this one''']
+```
+
+We can also **combine** regular expressions AND entropy triggers:
+```
+[[rules]]
+  description = "entropy and regex example"
+  regex = '''my regex'''
+  [[rules.Entropies]]
+    Min = "4.3"
+    Max = "7.0"
+```
+Translating this rule to english, this rule is stating: "if I encounter a line of code that matches *regex* AND the line falls within the bounds of a shannon entropy of 4.3 to 7.0, then the line must be a leak"
