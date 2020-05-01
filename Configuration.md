@@ -24,3 +24,6 @@ We can also **combine** regular expressions AND entropy:
     Max = "7.0"
 ```
 Translating this rule to english, this rule is stating: "if I encounter a line of code that matches *regex* AND the line falls within the bounds of a [Shannon entropy](https://en.wikipedia.org/wiki/Entropy_(information_theory)) of 4.3 to 7.0, then the line must be a leak"
+
+Taking this a step further, we can alos combine regular expression **groups** and entropy. First let's take an example line of code that contains a generic secret: `aws_secret_access_key='ABCDEF+c2L7yXeGvUyrPgYsDnWRRC1AYEXAMPLE'`
+TODO finish this documentation up
