@@ -36,7 +36,7 @@ and
 aws_secret=os.getenv('AWS_SECRET_ACCESS_KEY')
 
 ```
-The first line of code is an example of a hardcoded key being assigned to the variable `aws_secret`. The second line of code is an example of a key being assigned via env variables to `aws_secret`. Both would be caught by the rule defined in *example 2* but only one of them is actually a leak. Let's define a new rule that will capture only the first line of code. We can do this by combining regular expression **groups** and entropy.
+The first line of code is an example of a hardcoded secret being assigned to the variable `aws_secret`. The second line of code is an example of a secret being assigned via env variables to `aws_secret`. Both would be caught by the rule defined in *example 2* but only the first line is actually a leak. Let's define a new rule that will capture only the first line of code. We can do this by combining regular expression **groups** and entropy.
 ```
 [[rules]]
   description = "entropy and regex example"
