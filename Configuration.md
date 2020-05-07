@@ -5,15 +5,16 @@
 The default configuration Gitleaks uses is located [here](https://github.com/zricethezav/gitleaks/blob/master/config/default.go). Configuration files contain a few different toml tables which will be explained below.
 
 ### Rules
+#### Example 1
 The first and most commonly edited array of tables is `[[rules]]`. This is where you can define your own custom rules for Gitleaks to use while scanning repos. Example keys/values within the `[[rules]]` table:
 ```
 [[rules]]
   description = "description of the rule"
-  regex = '''secret(.{0,20})['|"]([0-9a-zA-Z-._{}$\/\+=]{20,120})['|"]'''
+  regex = '''secret(.{0,20})([0-9a-zA-Z-._{}$\/\+=]{20,120})'''
   tags = ["key", "example", "token"]
   whitelist = ['''ignore this regex''', '''and this one''']
 ```
-
+#### Example 2
 We can also **combine** regular expressions AND entropy:
 ```
 [[rules]]
@@ -23,11 +24,26 @@ We can also **combine** regular expressions AND entropy:
 	Min = "4.5"
         Max = "4.7"
 ```
-Translating this rule to english, this rule is stating: "if I encounter a line of code that matches *regex* AND the line falls within the bounds of a [Shannon entropy](https://en.wikipedia.org/wiki/Entropy_(information_theory)) of 4.3 to 7.0, then the line must be a leak"
+Translating this rule to Gnglish, this rule is stating: "if we encounter a line of code that matches *regex* AND the line falls within the bounds of a [Shannon entropy](https://en.wikipedia.org/wiki/Entropy_(information_theory)) of 4.3 to 7.0, then the line must be a leak"
 
-Taking this a step further, we can combine regular expression **groups** and entropy. First let's take the example this example: `aws_secret_access_key='ABCDEF+c2L7yXeGvUyrPgYsDnWRRC1AYEXAMPLE'`. There are two parts of this line that are of interest to us:
-1. `aws_secret_access_key` - This is the assumed variable that is being assigned a hardcoded secret. This will be capture by the `secret(.{0,20})` part of the regex. 
-2. `'ABCDEF+c2L7yXeGvUyrPgYsDnWRRC1AYEXAMPLE'` - The hardcoded key. This would be captured by `['|"]([0-9a-zA-Z-._{}$\/\+=]{20,120})['|"]`
+#### Example 3
+Let's compare two lines of code: 
+```
+aws_secret='ABCDEF+c2L7yXeGvUyrPgYsDnWRRC1AYEXAMPLE'
+```
+and 
+```
+aws_secret=os.getenv('AWS_SECRET_ACCESS_KEY')
 
-
-TODO finish this documentation up
+```
+The first line of code is an example of a hardcoded key being assigned to the variable `aws_secret`. The second line of code is an example of a key being assigned via env variables to `aws_secret`. Both would be caught by the rule defined in *example 2* but only one of them is actually a leak. Let's define a new rule that will capture only the first line of code. We can do this by combining regular expression **groups** and entropy.
+```
+[[rules]]
+  description = "entropy and regex example"
+  regex = '''secret(.{0,20})['|"]([0-9a-zA-Z-._{}$\/\+=]{20,120})['|"]'''
+  [[rules.Entropies]]
+	Min = "4.5"
+        Max = "4.7"
+        Group = "2"
+```
+Notice how we added `Group = "2"` to this rule. We can translate this rule to English: "if we encounter a line of code that matches regex AND the entropy of the *second regex group* falls within the bounds of a [Shannon entropy](https://en.wikipedia.org/wiki/Entropy_(information_theory)) of 4.5 to 4.7, then the line must be a leak"
