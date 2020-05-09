@@ -23,7 +23,7 @@ We can also **combine** regular expressions AND entropy:
 	Min = "4.5"
         Max = "4.7"
 ```
-Translating this rule to Gnglish, this rule is stating: "if we encounter a line of code that matches *regex* AND the line falls within the bounds of a [Shannon entropy](https://en.wikipedia.org/wiki/Entropy_(information_theory)) of 4.3 to 7.0, then the line must be a leak"
+Translating this rule to English, this rule states: "if we encounter a line of code that matches *regex* AND the line falls within the bounds of a [Shannon entropy](https://en.wikipedia.org/wiki/Entropy_(information_theory)) of 4.3 to 7.0, then the line must be a leak"
 
 #### Example 3
 Let's compare two lines of code: 
