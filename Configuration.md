@@ -1,7 +1,6 @@
 <p align="center">
   <img alt="gitleaks" src="https://raw.githubusercontent.com/zricethezav/gifs/master/gitleakslogo.png" height="70" />
 
-### Default Configuration
 The default configuration Gitleaks uses is located [here](https://github.com/zricethezav/gitleaks/blob/master/config/default.go). Configuration files contain a few different toml tables which will be explained below.
 
 ### Rules
@@ -9,9 +8,9 @@ The default configuration Gitleaks uses is located [here](https://github.com/zri
 The first and most commonly edited array of tables is `[[rules]]`. This is where you can define your own custom rules for Gitleaks to use while scanning repos. Example keys/values within the `[[rules]]` table:
 ```
 [[rules]]
-  description = "description of the rule"
+  description = "generic secret regex"
   regex = '''secret(.{0,20})([0-9a-zA-Z-._{}$\/\+=]{20,120})'''
-  tags = ["key", "example", "token"]
+  tags = ["secret", "example"]
   whitelist = ['''ignore this regex''', '''and this one''']
 ```
 #### Example 2
