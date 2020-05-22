@@ -32,6 +32,7 @@ The rules are written in [TOML](https://github.com/toml-lang/toml) as defined in
   repos = [ '''repo-regex-a''', '''repo-regex-b''']
 ```
 
+Regular expressions are _NOT_ the full Perl set, so there are no look-aheads or look-behinds.
 
 ### Examples
 #### Example 1
@@ -76,3 +77,24 @@ The first line of code is an example of a hardcoded secret being assigned to the
         Group = "2"
 ```
 Notice how we added `Group = "2"` to this rule. We can translate this rule to English: "if we encounter a line of code that matches regex AND the entropy of the *second regex group* falls within the bounds of a [Shannon entropy](https://en.wikipedia.org/wiki/Entropy_(information_theory)) of 4.5 to 4.7, then the line must be a leak"
+
+### Example 4: Using whitelist regex
+
+The proper Perl regex for AWS secret keys is
+`(?<![A-Za-z0-9\\+])[A-Za-z0-9\\+=]{40}(?![A-Za-z0-9\\+=])`
+but the Go library doesn't do lookahead/lookbehind, so
+we'll look for 40 base64 characters, then whitelist
+if they're embedded in a string of 41 base64 characters, that is, 
+without any delimiters. This will make a false negative for, say:
+```
+    foo=+awsSecretAccessKeyisBase64=40characters
+```
+but god have mercy on anyone trying to get that to work
+```
+[[rules]]
+	description = "AWS secret key regardless of labeling"
+	regex = '''.?[A-Za-z0-9\\+=]{40}.?'''
+	[[rules.whitelist]]
+		regex = '''[A-Za-z0-9\\+=]{41}'''
+		description = "41 base64 characters is not an AWS secret key"
+```
