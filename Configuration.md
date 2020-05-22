@@ -3,7 +3,37 @@
 
 The default configuration Gitleaks uses is located [here](https://github.com/zricethezav/gitleaks/blob/master/config/default.go). More configuration examples can be seen [here](https://github.com/zricethezav/gitleaks/tree/master/examples). Configuration files contain a few different toml tables which will be explained below.
 
-### Rules
+### Rules summary
+
+The rules are written in [TOML](https://github.com/toml-lang/toml) as defined in [TomlLoader struct](https://github.com/zricethezav/gitleaks/blob/v4.2.0/config/config.go#L61-L87), and can be summarized as:
+
+
+```
+[[rules]
+  description = "a string describing one of many rule in this config"
+  regex = '''one-go-style-regex-for-this-rule''' 
+  filenameregex = '''a-file-name-regex'''
+  filepathregex = '''a-file-path-regex'''
+  tags = ["tag","another tag"]
+  [[rules.Entropies]] # note these are strings, not floats
+    Min = "3.5"
+    Max = "4.5"
+    Group = "1"
+  [[rules.whitelist]]
+    description = "a string"
+    file = '''one-file-name-regex'''
+    path = '''one-file-path-regex'''
+    regex = '''one-regex-within-the-already-matched-regex'''
+[whitelist]
+  description = "a description string for only _ONE_ whitelist config"
+  commits = [ "commit-A", "commit-B"]
+  files = [ '''file-regex-a''', '''file-regex-b''']
+  paths = [ '''path-regex-a''', '''path-regex-b''']
+  repos = [ '''repo-regex-a''', '''repo-regex-b''']
+```
+
+
+### Examples
 #### Example 1
 The first and most commonly edited array of tables is `[[rules]]`. This is where you can define your own custom rules for Gitleaks to use while scanning repos. Example keys/values within the `[[rules]]` table:
 ```
