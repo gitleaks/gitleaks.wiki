@@ -9,7 +9,7 @@ The rules are written in [TOML](https://github.com/toml-lang/toml) as defined in
 
 
 ```
-[[rules]
+[[rules]]
   description = "a string describing one of many rule in this config"
   regex = '''one-go-style-regex-for-this-rule''' 
   filenameregex = '''a-file-name-regex'''
