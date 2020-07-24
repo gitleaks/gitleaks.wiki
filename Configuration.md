@@ -19,13 +19,13 @@ The rules are written in [TOML](https://github.com/toml-lang/toml) as defined in
     Min = "3.5"
     Max = "4.5"
     Group = "1"
-  [[rules.whitelist]]
+  [[rules.allowlist]]
     description = "a string"
     file = '''one-file-name-regex'''
     path = '''one-file-path-regex'''
     regex = '''one-regex-within-the-already-matched-regex'''
-[whitelist]
-  description = "a description string for only _ONE_ whitelist config"
+[allowlist]
+  description = "a description string for only _ONE_ allowlist config"
   commits = [ "commit-A", "commit-B"]
   files = [ '''file-regex-a''', '''file-regex-b''']
   paths = [ '''path-regex-a''', '''path-regex-b''']
@@ -42,7 +42,7 @@ The first and most commonly edited array of tables is `[[rules]]`. This is where
   description = "generic secret regex"
   regex = '''secret(.{0,20})([0-9a-zA-Z-._{}$\/\+=]{20,120})'''
   tags = ["secret", "example"]
-  whitelist = ['''ignore this regex''', '''and this one''']
+  allowlist = ['''ignore this regex''', '''and this one''']
 ```
 #### Example 2
 We can also **combine** regular expressions AND entropy:
@@ -78,12 +78,12 @@ The first line of code is an example of a hardcoded secret being assigned to the
 ```
 Notice how we added `Group = "2"` to this rule. We can translate this rule to English: "if we encounter a line of code that matches regex AND the entropy of the *second regex group* falls within the bounds of a [Shannon entropy](https://en.wikipedia.org/wiki/Entropy_(information_theory)) of 4.5 to 4.7, then the line must be a leak"
 
-### Example 4: Using whitelist regex
+### Example 4: Using allowlist regex
 
 The proper Perl regex for AWS secret keys is
 `(?<![A-Za-z0-9\\+])[A-Za-z0-9\\+=]{40}(?![A-Za-z0-9\\+=])`
 but the Go library doesn't do lookahead/lookbehind, so
-we'll look for 40 base64 characters, then whitelist
+we'll look for 40 base64 characters, then allowlist
 if they're embedded in a string of 41 base64 characters, that is, 
 without any delimiters. This will make a false negative for, say:
 ```
@@ -94,7 +94,7 @@ but god have mercy on anyone trying to get that to work
 [[rules]]
 	description = "AWS secret key regardless of labeling"
 	regex = '''.?[A-Za-z0-9\\+=]{40}.?'''
-	[[rules.whitelist]]
+	[[rules.allowlist]]
 		regex = '''[A-Za-z0-9\\+=]{41}'''
 		description = "41 base64 characters is not an AWS secret key"
 ```
