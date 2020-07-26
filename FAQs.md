@@ -13,4 +13,4 @@ https://github.com/zricethezav/gitleaks/issues/384 thank you @ed-sulli for inves
 #### Question:
 Gitleaks `--branch` option is giving incorrect results
 #### Answer:
-Don't use `--branch`. Calculate the range of commits within the branch. Example how to do that: https://github.com/zricethezav/gitleaks-action/blob/master/entrypoint.sh#L20-L22
+Don't use `--branch`. Calculate the range of commits within the branch. Example how to do that: https://github.com/zricethezav/gitleaks-action/blob/master/entrypoint.sh#L20-L22. Related issue: https://github.com/zricethezav/gitleaks/issues/407
