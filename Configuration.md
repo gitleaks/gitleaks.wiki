@@ -9,27 +9,31 @@ The rules are written in [TOML](https://github.com/toml-lang/toml) as defined in
 
 
 ```
+
+
 [[rules]]
   description = "a string describing one of many rule in this config"
   regex = '''one-go-style-regex-for-this-rule''' 
-  filenameregex = '''a-file-name-regex'''
-  filepathregex = '''a-file-path-regex'''
+  file = '''a-file-name-regex'''
+  path = '''a-file-path-regex'''
   tags = ["tag","another tag"]
-  [[rules.Entropies]] # note these are strings, not floats
+  [[rules.entropies]] # note these are strings, not floats
     Min = "3.5"
     Max = "4.5"
     Group = "1"
-  [[rules.allowlist]]
+  [rules.allowlist]
     description = "a string"
-    file = '''one-file-name-regex'''
-    path = '''one-file-path-regex'''
-    regex = '''one-regex-within-the-already-matched-regex'''
+    files = ['''one-file-name-regex''']
+    paths = ['''one-file-path-regex''']
+    regexes = ['''one-regex-within-the-already-matched-regex''']
+
 [allowlist]
-  description = "a description string for only _ONE_ allowlist config"
+  description = "a description string for a global allowlist config"
   commits = [ "commit-A", "commit-B"]
   files = [ '''file-regex-a''', '''file-regex-b''']
   paths = [ '''path-regex-a''', '''path-regex-b''']
   repos = [ '''repo-regex-a''', '''repo-regex-b''']
+  regexes = ['''one-regex-within-the-already-matched-regex''']
 ```
 
 Regular expressions are _NOT_ the full Perl set, so there are no look-aheads or look-behinds.
@@ -94,7 +98,8 @@ but god have mercy on anyone trying to get that to work
 [[rules]]
 	description = "AWS secret key regardless of labeling"
 	regex = '''.?[A-Za-z0-9\\+=]{40}.?'''
-	[[rules.allowlist]]
-		regex = '''[A-Za-z0-9\\+=]{41}'''
-		description = "41 base64 characters is not an AWS secret key"
+	[rules.allowlist]
+                description = "41 base64 characters is not an AWS secret key"
+		regexes = ['''[A-Za-z0-9\\+=]{41}''']
+		
 ```
