@@ -46,7 +46,6 @@ The first and most commonly edited array of tables is `[[rules]]`. This is where
   description = "generic secret regex"
   regex = '''secret(.{0,20})([0-9a-zA-Z-._{}$\/\+=]{20,120})'''
   tags = ["secret", "example"]
-  allowlist = ['''ignore this regex''', '''and this one''']
 ```
 #### Example 2
 We can also **combine** regular expressions AND entropy:
