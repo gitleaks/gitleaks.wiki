@@ -17,5 +17,5 @@ docker pull zricethezav/gitleaks
 
 #### Go
 ```bash
-GO111MODULE=on go get github.com/zricethezav/gitleaks/v5
+GO111MODULE=on go get github.com/zricethezav/gitleaks/v6
 ```
