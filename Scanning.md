@@ -63,7 +63,7 @@ To add a pre-commit-hook you should add the following to `<repo>/.git/hooks/pre-
 
 gitleaksEnabled=$(git config --bool hooks.gitleaks)
 cmd="gitleaks --verbose --redact --pretty"
-if [ $gitleaksEnabled == "true" ]; then
+if [ "$gitleaksEnabled" = "true" ]; then
     $cmd
     if [ $? -eq 1 ]; then
 cat <<\EOF
