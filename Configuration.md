@@ -24,6 +24,7 @@ The rules are written in [TOML](https://github.com/toml-lang/toml) as defined in
   [rules.allowlist]
     description = "a string"
     files = ['''one-file-name-regex''']
+    commits = [ "commit-A", "commit-B"]
     paths = ['''one-file-path-regex''']
     regexes = ['''one-regex-within-the-already-matched-regex''']
 
