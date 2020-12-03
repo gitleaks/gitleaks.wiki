@@ -3,52 +3,47 @@
 </p>
 This page will give an overview of how to run a Gitleaks scan on a remote and local repo, and on local uncommitted changes.
 
-## Remote Repo Scan
-You can run a scan on a remote repo with just one option, `--repo=`
+#### Basic repo-url scan:
 ```
-gitleaks --repo=https://github.com/gitleakstest/gronit
+gitleaks --repo-url=https://gitlab.com/gitlab-org/security-products/tests/secrets -v
 ```
-This will yield the output:
-```
-INFO[2020-04-28T12:53:56-04:00] cloning... https://github.com/gitleakstest/gronit.git
-WARN[2020-04-28T12:53:57-04:00] 6 leaks detected. 33 commits audited in 75 milliseconds 466 microseconds
-```
-#### More Details
-We see that 6 leaks have been detected but no additional information is given. To see the output of the actual leak you can use the `--verbose` option which will output information about the leak in json format. Combine `--verbose` with `--pretty` for a nicer looking output.
+This scans the entire history of tests/secrets and logs leaks as they are encountered -v/--verbose being set.
 
+#### Basic repo-url scan output to a report:
 ```
-➜  ~  gitleaks --repo=gitleaks --repo=https://github.com/gitleakstest/gronit.git --verbose --pretty
-INFO[2020-04-28T13:00:34-04:00] cloning... https://github.com/gitleakstest/gronit.git
-Enumerating objects: 135, done.
-Total 135 (delta 0), reused 0 (delta 0), pack-reused 135
-{
-        "line": "const AWS_KEY = \"AKIALALEMEL33243OLIAE\"",
-        "offender": "AKIALALEMEL33243OLIA",
-        "commit": "eaeffdc65b4c73ccb67e75d96bd8743be2c85973",
-        "repo": "gronit.git",
-        "rule": "AWS Manager ID",
-        "commitMessage": "remove fake key",
-        "author": "Zachary Rice",
-        "email": "zricethezav@users.noreply.github.com",
-        "file": "main.go",
-        "date": "2018-02-04T19:43:28-06:00",
-        "tags": "key, AWS"
-}
-...
-...
-WARN[2020-04-28T13:00:35-04:00] 6 leaks detected. 33 commits audited in 77 milliseconds 738 microseconds
+gitleaks --repo-url=https://gitlab.com/gitlab-org/security-products/tests/secrets -v --report=my-report.json
+```
+If we want the report in sarif or csv we can set the `-f/--format` option
 
+#### Scan specific commits:
+```
+gitleaks --repo-url=https://gitlab.com/gitlab-org/security-products/tests/secrets --commits=ef0d61a40bbf6cfd89b2cd7f4ffb431e386c0da9 -v
 ```
 
-## Local Repo Scan
-Say you have a large repo that is cloned and available locally. Rather than having Gitleaks clone the repo which could take a significant amount of time, you want to scan the repo locally. This can be done with the `--repo-path` and `--owner-path` options. 
+#### Scan local repo:
 ```
-gitleaks --repo-path=<path to repo>
+gitleaks --path=path/to/local/repo -v
 ```
-or using `--owner-path` to scan multiple git repos within a directory
+
+#### Scan repos contain in a parent directory:
+If we had `repo1`, `repo2`, `repo3` all under `path/to/local`, gitleaks will discover and scan those repos.
 ```
-gitleaks --owner-path=<path to dir containing git repos>
+gitleaks --path=path/to/local/ -v
 ```
+
+
+#### Scan local directory:
+You might want to scan the current contents of a repo, ignoring git alltogether. You can use the `--no-git` option to do this.
+```
+gitleaks --path=path/to/local/repo -v --no-git
+```
+
+#### Scan a file:
+Or you might want to scan a single file using gitleaks rules. You can do this by specifying the file in `--path` and including the `--no-git` option.
+```
+gitleaks --path=path/to/local/repo/main.go -v --no-git
+```
+
 
 ## Uncommitted Changes Scan
 In accordance with shifting security left, gitleaks supports scanning on uncommitted changes. Combining Gitleaks with a pre-commit-hook prevents developers from committing secrets. This section will go through setting that up (don't worry git hooks are real simple!).
